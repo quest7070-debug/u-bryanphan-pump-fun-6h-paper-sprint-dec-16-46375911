@@ -141,6 +141,8 @@ def _breath(state, mint, late, very_late):
     age = state.slot - curve.created_slot
     if age < 60 or age > (9000 if very_late else 6000 if late else 3500):
         return None
+    if state.slot - last_trade.get(mint, state.slot) > 300:
+        return None            # stale price: the breath we see may already be over
     real = curve.real_quote_reserves
     if real < 3 * SOL or real > 45 * SOL:
         return None
